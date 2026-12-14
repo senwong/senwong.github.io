@@ -1,27 +1,51 @@
 <!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>循迹刹车 · 双指练习</title>
 <style>
 *{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
-body{margin:auto;max-width:540px;background:#0a1016;color:#eef5fb;font:15px system-ui;padding:16px}
+body{margin:auto;max-width:540px;background:#0a1016;color:#eef5fb;font:15px system-ui;padding:0 16px 16px;-webkit-text-size-adjust:100%}
+main{height:100vh;height:100svh;max-height:960px;display:flex;flex-direction:column;padding:12px 0 calc(20px + env(safe-area-inset-bottom,0px))}
+main>*{flex:none}
+section{flex:1 0 auto;align-items:stretch}
+article{display:flex;flex-direction:column}
+select,button{min-height:44px}
+
 header,section,aside{display:flex;align-items:center;justify-content:space-between;gap:8px}
 small,p,aside{color:#a5b5c7;font-size:13px;line-height:1.7}
 small{letter-spacing:2px}h2{margin:4px 0 12px}button,select{font:inherit;color:inherit;background:#233140;border:0;border-radius:12px;padding:10px}
-canvas{display:block;width:100%;height:clamp(106px,21svh,180px);margin:6px 0;background:#111c26;border-radius:14px}
+canvas{display:block;width:100%;height:clamp(70px,18svh,180px);margin:6px 0;background:#111c26;border-radius:14px}
 #msg{font-weight:bold;font-size:17px;margin:12px 0 0}#note{margin:4px 0 12px;min-height:23px}
 article{flex:1;text-align:center;color:var(--c);background:#141f2a;border-radius:18px;padding:10px 0;touch-action:none}
 strong{font: bold 26px monospace}
-.track{height:clamp(140px,30svh,310px);position:relative;margin:18px 12px;background:repeating-linear-gradient(to top,#ffffff10 0 1px,transparent 1px 25%);border-inline:1px solid #ffffff18}
+.track{flex:1 0 100px;position:relative;margin:18px 12px;background:repeating-linear-gradient(to top,#ffffff10 0 1px,transparent 1px 25%);border-inline:1px solid #ffffff18}
 i,b{position:absolute;bottom:0;left:0;width:100%;pointer-events:none}
 i{background:color-mix(in srgb,var(--c) 23%,transparent);border-top:5px solid var(--c)}
 b{border-top:2px dashed white}
-footer{display:flex;gap:8px;margin-top:12px}button{flex:1}#go{background:#defb76;color:#15200c;font-weight:bold;flex:2}
+footer{display:flex;gap:8px;margin-bottom:10px}button{flex:1}#go{background:#defb76;color:#15200c;font-weight:bold;flex:2}
+@media(max-height:740px){
+  main{padding-top:6px}
+  header small{display:none}
+  h2{font-size:20px;margin:0}
+  canvas{margin:3px 0;height:16svh}
+  #msg{margin-top:4px;font-size:16px}
+  #note{margin:1px 0 6px}
+  article{padding:5px 0}
+  .track{margin:12px}
+}
+@media(max-height:570px){
+  header+aside{display:none}
+  canvas{height:64px}
+  #note{font-size:12px}
+  .track{flex-basis:80px}
+}
 </style>
+<main>
 <header><div><small>TRAIL BRAKING</small><h2>循迹刹车</h2></div><select id=duration><option value=6>慢练 6 秒</option><option value=3>快练 3 秒</option></select></header>
 <aside><span>直线制动</span><span>逐步转向</span><span>松完刹车</span></aside>
 <canvas></canvas>
 <aside>虚线为目标 · 实线为输入 <span id=time>准备</span></aside>
 <div id=msg>先看示范，再用双指跟练</div><p id=note>左指从高位下滑，右指从低位上滑。</p>
-<section></section>
 <footer><button id=demo>示范</button><button id=go>开始练习</button></footer>
+<section></section>
+</main>
 <p>竖屏操作，滑到白色虚线处。松手后该项归零。转向百分比表示本轮设定的转向幅度，100% 对应练习目标。曲线仅用于协调训练，不模拟车辆动力学。</p>
 <script>
 const $=s=>document.querySelector(s), colors=['#ff906a','#58e0d4'],cv=$('canvas'),ctx=cv.getContext('2d'),v=[0,0],ids=[null,null]
@@ -72,4 +96,5 @@ run='';$('#go').textContent='开始练习'
 }
 function begin(mode){cancelAnimationFrame(frame);run=mode;D=+$('#duration').value;start=performance.now()+(mode==='练习'?3000:0);historyData=[];v.fill(0);ids.fill(null);$('#go').textContent='重新练习';frame=requestAnimationFrame(tick)}
 $('#demo').onclick=()=>begin('示范');$('#go').onclick=()=>begin('练习');draw(0)
+window.addEventListener('resize',()=>{if(!run)draw(historyData.at(-1)?.[0]||0)})
 </script></html>
