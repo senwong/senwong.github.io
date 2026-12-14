@@ -1,0 +1,75 @@
+<!doctype html><html lang=zh-CN><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>循迹刹车 · 双指练习</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:auto;max-width:540px;background:#0a1016;color:#eef5fb;font:15px system-ui;padding:16px}
+header,section,aside{display:flex;align-items:center;justify-content:space-between;gap:8px}
+small,p,aside{color:#a5b5c7;font-size:13px;line-height:1.7}
+small{letter-spacing:2px}h2{margin:4px 0 12px}button,select{font:inherit;color:inherit;background:#233140;border:0;border-radius:12px;padding:10px}
+canvas{display:block;width:100%;height:clamp(106px,21svh,180px);margin:6px 0;background:#111c26;border-radius:14px}
+#msg{font-weight:bold;font-size:17px;margin:12px 0 0}#note{margin:4px 0 12px;min-height:23px}
+article{flex:1;text-align:center;color:var(--c);background:#141f2a;border-radius:18px;padding:10px 0;touch-action:none}
+strong{font: bold 26px monospace}
+.track{height:clamp(140px,30svh,310px);position:relative;margin:18px 12px;background:repeating-linear-gradient(to top,#ffffff10 0 1px,transparent 1px 25%);border-inline:1px solid #ffffff18}
+i,b{position:absolute;bottom:0;left:0;width:100%;pointer-events:none}
+i{background:color-mix(in srgb,var(--c) 23%,transparent);border-top:5px solid var(--c)}
+b{border-top:2px dashed white}
+footer{display:flex;gap:8px;margin-top:12px}button{flex:1}#go{background:#defb76;color:#15200c;font-weight:bold;flex:2}
+</style>
+<header><div><small>TRAIL BRAKING</small><h2>循迹刹车</h2></div><select id=duration><option value=6>慢练 6 秒</option><option value=3>快练 3 秒</option></select></header>
+<aside><span>直线制动</span><span>逐步转向</span><span>松完刹车</span></aside>
+<canvas></canvas>
+<aside>虚线为目标 · 实线为输入 <span id=time>准备</span></aside>
+<div id=msg>先看示范，再用双指跟练</div><p id=note>左指从高位下滑，右指从低位上滑。</p>
+<section></section>
+<footer><button id=demo>示范</button><button id=go>开始练习</button></footer>
+<p>竖屏操作，滑到白色虚线处。松手后该项归零。转向百分比表示本轮设定的转向幅度，100% 对应练习目标。曲线仅用于协调训练，不模拟车辆动力学。</p>
+<script>
+const $=s=>document.querySelector(s), colors=['#ff906a','#58e0d4'],cv=$('canvas'),ctx=cv.getContext('2d'),v=[0,0],ids=[null,null]
+let run='',start=0,D=6,historyData=[],frame
+const clamp=x=>Math.min(1,Math.max(0,x)),target=t=>{let u=clamp((t-.2)/.72);return [.9*(1-u)**1.45,u*(2-u)]}
+for(let k=0;k<2;k++){
+let a=document.createElement('article')
+a.style.setProperty('--c',colors[k])
+a.innerHTML='<strong></strong><div class=track><i></i><b></b></div>'+['刹车 ↓','转向 ↑'][k]
+$('section').append(a)
+function move(e){if(ids[k]!==e.pointerId)return;let r=a.querySelector('.track').getBoundingClientRect();v[k]=clamp((r.bottom-e.clientY)/r.height)}
+a.onpointerdown=e=>{if(run!='练习'||ids[k]!=null)return;ids[k]=e.pointerId;a.setPointerCapture(e.pointerId);move(e)}
+a.onpointermove=move
+a.onlostpointercapture=a.onpointercancel=a.onpointerup=e=>{if(e.pointerId===ids[k]){ids[k]=null;v[k]=0}}
+}
+function draw(t){
+let w=cv.width=Math.round(cv.clientWidth*2),h=cv.height=Math.round(cv.clientHeight*2),x=t=>16+(w-32)*t,y=v=>h-18-v*(h-36)
+function line(points,c,d=false){ctx.beginPath();ctx.strokeStyle=c;ctx.lineWidth=d?3:5;ctx.setLineDash(d?[10,7]:[]);points.forEach(p=>ctx.lineTo(...p));ctx.stroke()}
+for(let j of [0,.25,.5,.75,1])line([[x(0),y(j)],[x(1),y(j)]],'#ffffff0d')
+document.querySelectorAll('article').forEach((a,k)=>{
+let val=run?v[k]:historyData.at(-1)?.[1][k]||0
+a.querySelector('strong').textContent=Math.round(val*100)+'%'
+a.querySelector('i').style.height=val*100+'%'
+a.querySelector('b').style.bottom=target(t)[k]*100+'%'
+line(Array.from({length:101},(_,j)=>[x(j/100),y(target(j/100)[k])]),colors[k]+'aa',true)
+line(historyData.map(([s,z])=>[x(s),y(z[k])]),colors[k])
+})
+line([[x(t),0],[x(t),h]],'#ffffff80')
+}
+function say(m,n,s){$('#msg').textContent=m;$('#note').textContent=n;$('#time').textContent=s}
+function tick(now){
+let t=clamp((now-start)/D/1000),g=target(t)
+if(run==='示范')v.splice(0,2,...g)
+if(now<start)say('准备 · 双指放到虚线处','左手保持 90%，右手保持 0%。',Math.ceil((start-now)/1000)+' 秒')
+else{
+historyData.push([t,v.slice()])
+say(t<.2?'保持刹车，方向回正':t<.92?'左手慢松，右手渐加':'刹车归零，保持转向',run+' · 跟随两条白色虚线',(D*t).toFixed(1)+' s')
+}
+draw(t)
+if(t<1){frame=requestAnimationFrame(tick);return}
+if(run==='练习'){
+let err=[0,0],late=0,n=0
+for(let [s,z] of historyData){let g=target(s);err.forEach((_,k)=>err[k]+=Math.abs(z[k]-g[k]));if(s>.25&&s<.8){late+=z[0]-g[0];n++}}
+let e=err.map(a=>Math.round(100*a/historyData.length))
+say('平均偏差 · 刹车 '+e[0]+' / 转向 '+e[1]+' 个百分点',late>n*.08?'入弯段刹车偏重，下轮早点减力。':late< -n*.08?'入弯段刹车偏轻，下轮松慢一点。':e[1]>10?'下轮留意右手，跟住青色曲线。':'再来一轮，试着让实线平滑贴近虚线。','复盘')
+}else say('示范完成','点击开始练习，倒计时内摆好双指。','示范')
+run='';$('#go').textContent='开始练习'
+}
+function begin(mode){cancelAnimationFrame(frame);run=mode;D=+$('#duration').value;start=performance.now()+(mode==='练习'?3000:0);historyData=[];v.fill(0);ids.fill(null);$('#go').textContent='重新练习';frame=requestAnimationFrame(tick)}
+$('#demo').onclick=()=>begin('示范');$('#go').onclick=()=>begin('练习');draw(0)
+</script></html>
