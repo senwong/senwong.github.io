@@ -23,23 +23,29 @@ b,output{position:relative;text-shadow:0 2px 4px #0009}output{font:700 24px mono
 details{padding:10px 15px 35px;color:#bbccda;line-height:1.8}summary{cursor:pointer}
 @media(max-height:580px){main{gap:4px;grid-template-rows:32px minmax(135px,1.5fr) 28px 44px minmax(105px,1fr)}#status{font-size:12px}header small{display:none}}
 @media(orientation:landscape) and (max-height:540px){main{grid-template-columns:1.6fr 1fr;grid-template-rows:32px 1fr 44px 36px}header{grid-column:1/3}figure{grid-row:2/5}section{grid-row:2;grid-column:2}nav{grid-column:2;grid-row:3}#status{grid-column:2;grid-row:4}}
-.brake{padding-left:36px}
-.brake .track{background:none;left:6px;border:0;pointer-events:none}
-.brake i{left:36px;width:calc(100% - 36px);border:0}
-.brake i::after{content:"";position:absolute;inset:-1px 0 auto;height:3px;background:var(--c)}
+.scale{padding-left:36px}
+.scale .track{background:none;left:6px;border:0;pointer-events:none}
+.scale i{left:36px;width:calc(100% - 36px);border:0}
+.scale i::after{content:"";position:absolute;inset:-1px 0 auto;height:3px;background:var(--c)}
 .tick{position:absolute;left:0;right:0;transform:translateY(50%);display:flex;align-items:center;gap:4px;color:#c1d0df;font:600 11px/13px monospace}
 .tick span{width:32px;text-align:center}
 .tick::after{content:"";height:1px;flex:1;background:#ffffff45}
 .target span{color:#12200c;background:#d5fc68;border-radius:4px}
 .target::after{height:2px;background:#d5fc68}
-@media(max-height:580px){.brake .track{inset-block:10px}.brake output{font-size:20px}}
+@media(max-height:580px){.scale .track{inset-block:10px}.scale output{font-size:20px}}
+#guide{position:absolute;left:36px;right:0;bottom:0;border-top:2px dashed #d5fc68;z-index:1;pointer-events:none}
+#guide:before{content:"";position:absolute;left:-4px;top:-6px;border:5px solid transparent;border-left:8px solid #d5fc68}
+.scale b,.scale output{z-index:2;pointer-events:none;text-shadow:0 0 3px #000,0 1px 4px #000}
+#hint.braking{background:#ff693d;color:#140f09}
+#rec{color:#d5fc68;font-weight:700}
+@media(max-width:360px){.scale output{font-size:19px}#hint{font-size:12px}}
 </style>
 <main>
 <header><b>山谷右弯　<small>R42 · 90°</small></b><a href="../">双指跟练 ↗</a></header>
 <figure><canvas></canvas><div id="hud"></div><div id="hint"></div></figure>
-<div id="status" aria-live="polite">先看示范，观察橙色刹车和青色转向的变化</div>
+<div id="status" aria-live="polite">橙线起刹 · 右侧绿色虚线为推荐转向</div>
 <nav><button id="demo">示范</button><button id="rate">慢速 ×0.6</button><button id="go">开始驾驶</button></nav>
-<section><article class="brake" style="--c:#ff956d"><div class="track"><i></i>
+<section><article class="scale" style="--c:#ff956d"><div class="track"><i></i>
 <div class="tick" style="bottom:100%"><span>100%</span></div>
 <div class="tick target" style="bottom:80%"><span>80%</span></div>
 <div class="tick" style="bottom:60%"><span>60%</span></div>
@@ -47,10 +53,18 @@ details{padding:10px 15px 35px;color:#bbccda;line-height:1.8}summary{cursor:poin
 <div class="tick" style="bottom:20%"><span>20%</span></div>
 <div class="tick" style="bottom:0%"><span>0%</span></div>
 </div><b>刹车 ↓</b><output></output></article>
-<article style="--c:#60f3da"><div class="track"><i></i></div><b>右转 ↑</b><output></output></article></section>
+<article class="scale" style="--c:#60f3da"><div class="track"><i></i>
+<div id="guide"></div>
+<div class="tick" style="bottom:100%"><span>100%</span></div>
+<div class="tick" style="bottom:80%"><span>80%</span></div>
+<div class="tick" style="bottom:60%"><span>60%</span></div>
+<div class="tick" style="bottom:40%"><span>40%</span></div>
+<div class="tick" style="bottom:20%"><span>20%</span></div>
+<div class="tick" style="bottom:0%"><span>0%</span></div>
+</div><b>右转 ↑</b><output></output></article></section>
 </main>
 <details><summary>＋ 操作说明与模型限制</summary>
-<p>倒计时内左指按在刹车区靠上位置，右指放到底部。发车即开始制动，接近青色路标时逐渐右转并松刹。出弯往下滑回正。松手归零，途中可点重来。电脑用 S 和 D 分别加刹车和右转，松键逐渐回位，空格重开。</p>
+<p>起步先滑行，车头到达橙线时按下左侧 80% 刻度。右侧绿色虚线是示范控制器根据当前位置和车头朝向计算的建议输入，青色为实际转向。接近青色路标时跟着虚线逐渐右转并松刹。出弯往下滑回正。松手归零，途中可点重来。电脑用 S 和 D 分别加刹车和右转，松键逐渐回位，空格重开。</p>
 <p>每轮从 101 km/h 滑行起步，沿路中浅色短线通过右弯，越过格旗线完成。入弯速度在圆弧起点记录。偏移按车身中心到道路中心线的距离计算。慢速只改变播放速度。</p>
 <p>采用简化的前后轴单轨模型，考虑制动载荷转移、轮胎纵横向合力限制与偏航惯性。固定干地附着，无油门、碰撞或悬架模拟。刹车与转向是归一化输入，仅供模拟练习。</p></details>
 <script>
@@ -67,10 +81,11 @@ function locate(x,z){
  if(x>R)return {s:L+x-R,d:R-z,a:PI/2}
  return {s:a*R,d:R-hypot(R-x,z),a}
 }
-function fresh(){return {x:0,z:-34,u:28,v:0,yaw:0,r:0,b:0,w:0,peak:0,entry:0,t:0,...locate(0,-34)}}
+const brakeAt=-34, startAt=brakeAt-42, brakeLine=brakeAt+2
+function fresh(){return {x:0,z:startAt,u:28,v:0,yaw:0,r:0,b:0,w:0,peak:0,entry:0,t:0,...locate(0,startAt)}}
 function pilot(c){
  let k=clamp((c.s+9)/13)*(1-clamp((c.s-L+8)/13))
- return [clamp((c.u-18.7)*.34,0,.82),clamp(.74*k-1.85*(c.yaw-c.a)-.068*c.d)]
+ return [c.s<brakeAt?0:clamp((c.u-18.7)*.34,0,.82),clamp(.74*k-1.85*(c.yaw-c.a)-.068*c.d)]
 }
 function integrate(c,dt,input){
  // Specific forces in m/s². Axle loads include quasi-static longitudinal transfer.
@@ -165,10 +180,33 @@ function render(c){
    strip(s,e,side*1.1,side*1.75,'#20202d23')
   }
   if(alt)strip(s,s+1.7,-.10,.10,'#fff9d4a0')
+  if(s===brakeLine){
+   strip(s,s+1.35,-5.4,5.4,'#fff3ce')
+   strip(s+.12,s+1.23,-5.4,5.4,'#ff5622')
+   for(let side of [-1,1]){
+    const p=(d,y)=>road(s,side*d,y)
+    poly('#293240',p(6.55,0),p(6.75,0),p(6.75,2.5),p(6.55,2.5))
+    poly('#ff5622',p(5.9,.65),p(7.4,.65),p(7.4,2.65),p(5.9,2.65))
+    for(let y of [1,1.6,2.2])poly('#fff9dc',p(6.1,y),p(7.2,y),p(7.2,y+.21),p(6.1,y+.21))
+   }
+  }
   if(s===82)for(let j=0;j<16;j++)for(let i=0;i<2;i++)
     strip(s+i*.66,s+(i+1)*.66,-5.28+j*.66,-4.62+j*.66,(i+j)%2?'#111821':'#f7f6ec')
   if(s===-8){sign(s,-7,'#58ffde');sign(s,7,'#58ffde')}
   if(s>=0&&s<66&&s%8===0)sign(s,-7,'#ffcc50')
+ }
+ if(c.s<brakeAt-5){
+  const [x,y,z]=camera(road(brakeLine,0,.1))
+  if(z>1){
+   ctx.save()
+   ctx.translate(W/2+F*x/z,horizon+F*y/z)
+   const unit=min(H/18,W/16)
+   ctx.fillStyle='#ff5622'
+   ctx.fillRect(-unit*1.65,-unit*1.68,unit*3.3,unit*1.19)
+   ctx.beginPath();ctx.moveTo(-unit*.4,-unit*.5);ctx.lineTo(unit*.4,-unit*.5);ctx.lineTo(0,0);ctx.fill()
+   ctx.fillStyle='white';ctx.font='bold '+unit*.81+'px sans-serif';ctx.textAlign='center';ctx.fillText('BRAKE',0,-unit*.79)
+   ctx.restore()
+  }
  }
  // Body loft, glazing, rear fascia, tires and two-piece wing.
  function car(x,y,z){x*=1.12;return [c.x+x*cos(c.yaw)+z*sin(c.yaw),y,c.z+z*cos(c.yaw)-x*sin(c.yaw)]}
@@ -228,11 +266,17 @@ controls.forEach((el,k)=>{
 function display(){
  const c=carState,done=mode==='done'
  render(c)
- $('#hud').innerHTML='<strong>'+Math.round(c.u*3.6)+'</strong> km/h'
- $('#hint').textContent=mode==='idle'?'01 / 右弯':mode==='wait'?('准备 '+Math.ceil(wait)):done?finish:
- c.s< -9?'直线制动':c.s<6?'松刹 · 右转':c.s<L-9?'保持弧线':'逐步回正'
- if(mode==='wait')$('#status').textContent=auto?'自动示范 · 注意两侧滑轨':'左指按住绿色 80% 线，右指放在底部'
- if(mode==='run')$('#status').textContent=(auto?'示范　':'')+(c.entry?'入弯 '+c.entry+' km/h':'距弯道 '+Math.ceil(-c.s)+' m')+'　'+(abs(c.d)<.15?'居中':(c.d>0?'偏右 ':'偏左 ')+abs(c.d).toFixed(1)+' m')
+ $('#hud').innerHTML='<strong>'+Math.round(c.u*3.6)+'</strong> km/h'+(mode==='run'&&c.s>=-9?'<br>'+(abs(c.d)<.15?'居中':(c.d>0?'偏右 ':'偏左 ')+abs(c.d).toFixed(1)+' m'):'')
+ const distance=brakeAt-c.s,advice=pilot(c),rec=Math.round(advice[1]*100)
+ $('#guide').style.bottom=rec+'%'
+ $('#hint').className=mode==='run'&&distance<=0&&c.s< -9?'braking':''
+ $('#hint').textContent=mode==='idle'?'距起刹线 42 m':mode==='wait'?('准备 '+Math.ceil(wait)):done?finish:
+ distance>0?'距起刹 '+Math.ceil(distance)+' m':c.s< -9?'现在刹车':c.s<6?'松刹 · 右转':c.s<L-9?'保持弧线':'逐步回正'
+ if(mode==='wait')$('#status').textContent=auto?'自动示范 · 注意两侧滑轨':'先滑行，车头到橙线再按左侧 80%'
+ if(mode==='run'){
+  const label=distance>0?'滑行 · 橙线起刹':c.s< -9?'建议刹车 '+Math.min(80,Math.round(advice[0]*100))+'%':c.entry?'入弯 '+c.entry+' km/h':'逐步松刹'
+  $('#status').innerHTML=(auto?'示范　':'')+label+'　<span id="rec">建议右转 '+rec+'%</span>'
+ }
  if(done)$('#status').textContent=(c.entry?'入弯 '+c.entry+' km/h　':'')+(finish==='驶出赛道'?(c.d>0?'右侧出界，试着减小转向':'左侧出界，检查速度和转向'):finish==='车速过低'?'下轮试着提前松刹':'最大偏移 '+c.peak.toFixed(1)+' m · '+c.t.toFixed(2)+' 秒')
  controls.forEach((el,k)=>{
   let pct=Math.round((mode==='wait'?values[k]:k?c.w:c.b)*100)+'%'
