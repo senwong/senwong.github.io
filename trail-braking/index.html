@@ -36,9 +36,9 @@ footer{display:flex;gap:8px;margin-bottom:10px}button{flex:1}#go{background:#def
   #note{font-size:12px}
   .track{flex-basis:80px}
 }
-</style>
+@media(max-width:370px){header small{display:none}h2{font-size:17px}select{padding:6px}header a{font-size:13px}}</style>
 <main>
-<header><div><small>TRAIL BRAKING</small><h2>循迹刹车</h2></div><select id=duration><option value=6>慢练 6 秒</option><option value=3>快练 3 秒</option></select></header>
+<header><div><small>TRAIL BRAKING</small><h2>循迹刹车</h2></div><a href="./drive/" style="color:#d5fc68;font-weight:bold;text-decoration:none;padding:10px 0">3D 驾驶 ↗</a><select id=duration><option value=6>慢练 6 秒</option><option value=3>快练 3 秒</option></select></header>
 <aside><span>直线制动</span><span>逐步转向</span><span>松完刹车</span></aside>
 <canvas></canvas>
 <aside>虚线为目标 · 实线为输入 <span id=time>准备</span></aside>
