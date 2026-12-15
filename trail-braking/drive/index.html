@@ -1,5 +1,5 @@
 <!doctype html><html lang="zh-CN"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>山谷右弯 · 循迹刹车</title>
+<title>山谷弯道 · 循迹刹车</title>
 <style>
 *{box-sizing:border-box;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 body{background:#0b121a;color:#eff5fa;font:14px system-ui;margin:auto;max-width:860px}
@@ -39,11 +39,40 @@ details{padding:10px 15px 35px;color:#bbccda;line-height:1.8}summary{cursor:poin
 #hint.braking{background:#ff693d;color:#140f09}
 #rec{color:#d5fc68;font-weight:700}
 @media(max-width:360px){.scale output{font-size:19px}#hint{font-size:12px}}
+#corners{display:flex;gap:3px;background:#131f2b;border-radius:11px;padding:3px}
+#corners button{min-width:63px;height:34px;border-radius:8px;padding:0 7px;white-space:nowrap;background:transparent;color:#c1d0df}
+#corners [aria-pressed=true]{background:#d5fc68;color:#122020}
+header a{font-size:13px;white-space:nowrap}
+header small{font-size:12px}
+@media(max-width:365px){header small{display:none}}
+@media(max-height:580px){#corners button{height:27px}#corners{padding:2px}}
+#steering{container-type:size}
+#steering .track{inset-block:12px}
+#steering .axis span{color:#fff;background:#344959;border-radius:4px}
+#steering .axis::after{background:#afc5d3}
+#steering .tick span{font-size:10px;line-height:12px}
+#steering i::after{display:none}
+#needle{position:absolute;left:36px;right:0;height:3px;bottom:50%;background:var(--c);transform:translateY(50%);z-index:1}
+#guide{transform:translateY(50%);bottom:50%;z-index:2}
+#guide::before{left:-3px}
+#steering b{position:absolute;left:42px;right:10px;text-align:center;font-size:13px;line-height:18px}
+#steering .up{top:4px}
+#steering .down{bottom:4px}
+#steering output{font-size:clamp(16px,5vw,22px);padding:3px 5px;border-radius:6px;background:#12212fdb;white-space:nowrap}
+@container (max-height:164px){#steering .minor span{visibility:hidden}}
+@container (max-height:144px){#steering .edge span{visibility:hidden}}
+@media(max-height:585px){#steering .minor span,#steering .edge span{visibility:hidden}}
 </style>
 <main>
-<header><b>山谷右弯　<small>R42 · 90°</small></b><a href="../">双指跟练 ↗</a></header>
+<header>
+<div id="corners" role="group" aria-label="选择练习弯道">
+<button id="left" aria-pressed="false">↰ 左弯</button>
+<button id="right" aria-pressed="true">右弯 ↱</button>
+</div>
+<small>R42 · 90°</small><a href="../">双指跟练 ↗</a>
+</header>
 <figure><canvas></canvas><div id="hud"></div><div id="hint"></div></figure>
-<div id="status" aria-live="polite">橙线起刹 · 右侧绿色虚线为推荐转向</div>
+<div id="status" aria-live="polite">橙线起刹 · 上滑右转，下滑左转</div>
 <nav><button id="demo">示范</button><button id="rate">慢速 ×0.6</button><button id="go">开始驾驶</button></nav>
 <section><article class="scale" style="--c:#ff956d"><div class="track"><i></i>
 <div class="tick" style="bottom:100%"><span>100%</span></div>
@@ -53,39 +82,53 @@ details{padding:10px 15px 35px;color:#bbccda;line-height:1.8}summary{cursor:poin
 <div class="tick" style="bottom:20%"><span>20%</span></div>
 <div class="tick" style="bottom:0%"><span>0%</span></div>
 </div><b>刹车 ↓</b><output></output></article>
-<article class="scale" style="--c:#60f3da"><div class="track"><i></i>
-<div id="guide"></div>
+<article id="steering" class="scale" style="--c:#60f3da" aria-label="转向，上滑右转，下滑左转，中间回正">
+<div class="track"><i></i><div id="needle"></div><div id="guide"></div>
 <div class="tick" style="bottom:100%"><span>100%</span></div>
-<div class="tick" style="bottom:80%"><span>80%</span></div>
-<div class="tick" style="bottom:60%"><span>60%</span></div>
-<div class="tick" style="bottom:40%"><span>40%</span></div>
-<div class="tick" style="bottom:20%"><span>20%</span></div>
-<div class="tick" style="bottom:0%"><span>0%</span></div>
-</div><b>右转 ↑</b><output></output></article></section>
+<div class="tick edge" style="bottom:90%"><span>80%</span></div>
+<div class="tick minor" style="bottom:80%"><span>60%</span></div>
+<div class="tick" style="bottom:70%"><span>40%</span></div>
+<div class="tick minor" style="bottom:60%"><span>20%</span></div>
+<div class="tick axis" style="bottom:50%"><span>0%</span></div>
+<div class="tick minor" style="bottom:40%"><span>20%</span></div>
+<div class="tick" style="bottom:30%"><span>40%</span></div>
+<div class="tick minor" style="bottom:20%"><span>60%</span></div>
+<div class="tick edge" style="bottom:10%"><span>80%</span></div>
+<div class="tick" style="bottom:0%"><span>100%</span></div>
+</div>
+<b class="up">↑ 右转</b><output></output><b class="down">↓ 左转</b>
+</article></section>
 </main>
 <details><summary>＋ 操作说明与模型限制</summary>
-<p>起步先滑行，车头到达橙线时按下左侧 80% 刻度。右侧绿色虚线是示范控制器根据当前位置和车头朝向计算的建议输入，青色为实际转向。接近青色路标时跟着虚线逐渐右转并松刹。出弯往下滑回正。松手归零，途中可点重来。电脑用 S 和 D 分别加刹车和右转，松键逐渐回位，空格重开。</p>
-<p>每轮从 101 km/h 滑行起步，沿路中浅色短线通过右弯，越过格旗线完成。入弯速度在圆弧起点记录。偏移按车身中心到道路中心线的距离计算。慢速只改变播放速度。</p>
+<p>在顶部选择左弯或右弯。切换弯道会回到起点。起步先滑行，车头到达橙线时按住左侧 80% 刻度。</p>
+<p>右侧滑轨中心是 0%，上半段右转，下半段左转。接近青色路标时逐渐松刹，跟随绿色虚线转向。青色实线显示实际转向。出弯时将手指滑回中线或松开。练习中可以向相反方向修正。</p>
+<p>电脑用 A / D 或 ← / → 左右转向，S 刹车，松键逐渐回正。空格重开。</p>
+<p>每轮从 101 km/h 滑行起步，沿路中浅色短线通过弯道，越过格旗线完成。入弯速度在圆弧起点记录。偏移按车身中心到道路中心线的距离计算。慢速只改变播放速度。</p>
 <p>采用简化的前后轴单轨模型，考虑制动载荷转移、轮胎纵横向合力限制与偏航惯性。固定干地附着，无油门、碰撞或悬架模拟。刹车与转向是归一化输入，仅供模拟练习。</p></details>
 <script>
 const $=s=>document.querySelector(s),canvas=$('canvas'),ctx=canvas.getContext('2d'),PI=Math.PI,
  {sin,cos,atan2,hypot,min,max,abs,tanh}=Math,clamp=(v,a=0,b=1)=>max(a,min(b,v))
 const R=42,L=R*PI/2,end=L+16
+// World +x always points right. Road decorations use offsets toward the inside of the turn.
+let corner=1
+const bend=()=>corner===1?'右弯':'左弯'
 function road(s,d=0,y=0){
  let a=clamp(s/R,0,PI/2)
- return [R-(R-d)*cos(a)+max(0,s-L),y,(R-d)*sin(a)+min(s,0)]
+ return [corner*(R-(R-d)*cos(a)+max(0,s-L)),y,(R-d)*sin(a)+min(s,0)]
 }
 function locate(x,z){
- let a=clamp(atan2(z,R-x),0,PI/2)
+ // Normalize progress along either arc, return signed world heading and rightward offset.
+ const along=corner*x
  if(z<0)return {s:z,d:x,a:0}
- if(x>R)return {s:L+x-R,d:R-z,a:PI/2}
- return {s:a*R,d:R-hypot(R-x,z),a}
+ if(along>R)return {s:L+along-R,d:corner*(R-z),a:corner*PI/2}
+ const a=atan2(z,R-along)
+ return {s:a*R,d:corner*(R-hypot(R-along,z)),a:corner*a}
 }
 const brakeAt=-34, startAt=brakeAt-42, brakeLine=brakeAt+2
 function fresh(){return {x:0,z:startAt,u:28,v:0,yaw:0,r:0,b:0,w:0,peak:0,entry:0,t:0,...locate(0,startAt)}}
 function pilot(c){
  let k=clamp((c.s+9)/13)*(1-clamp((c.s-L+8)/13))
- return [c.s<brakeAt?0:clamp((c.u-18.7)*.34,0,.82),clamp(.74*k-1.85*(c.yaw-c.a)-.068*c.d)]
+ return [c.s<brakeAt?0:clamp((c.u-18.7)*.34,0,.82),clamp(corner*.74*k-1.85*(c.yaw-c.a)-.068*c.d,-1,1)]
 }
 function integrate(c,dt,input){
  // Specific forces in m/s². Axle loads include quasi-static longitudinal transfer.
@@ -108,7 +151,7 @@ function integrate(c,dt,input){
  Object.assign(c,locate(c.x,c.z));c.t+=dt
  if(!c.entry&&c.s>=0)c.entry=Math.round(c.u*3.6)
  c.peak=max(c.peak,abs(c.d))
- return abs(c.d)>5.25?'驶出赛道':c.u<2?'车速过低':c.s>=end?'完成右弯':c.t>18?'本轮结束':''
+ return abs(c.d)>5.25?'驶出赛道':c.u<2?'车速过低':c.s>=end?'完成'+bend():c.t>18?'本轮结束':''
 }
 // Perspective projection. Clip ground polygons to the camera near plane.
 function render(c){
@@ -245,14 +288,17 @@ function render(c){
  plane('#303c4b',-1.08,1.08,-2.06,-2.06,1.19,1.11)
 }
 /* UI */
-const controls=[...document.querySelectorAll('article')],values=[0,0],ids=[null,null],keys=[false,false]
+const controls=[...document.querySelectorAll('article')],values=[0,0],ids=[null,null],keys=new Set()
 let carState=fresh(),mode='idle',rate=.6,last=0,wait=0,acc=0,frame=0,finish='',auto=false
-function clearInputs(){ids.fill(null);keys.fill(false);values.fill(0)}
+function clearInputs(){ids.fill(null);keys.clear();values.fill(0)}
 controls.forEach((el,k)=>{
  function move(e){
   if(ids[k]!==e.pointerId)return
   const r=el.querySelector('.track').getBoundingClientRect()
-  values[k]=clamp((r.bottom-e.clientY)/r.height)
+  const pos=clamp((r.bottom-e.clientY)/r.height)
+  // Allow a small neutral zone for a thumb resting on the center line.
+  const steer=2*pos-1
+  values[k]=k===0?pos:abs(steer)<.03?0:steer
  }
  el.onpointerdown=e=>{
   if(auto||ids[k]!=null||!['wait','run'].includes(mode))return
@@ -263,25 +309,35 @@ controls.forEach((el,k)=>{
   if(e.pointerId===ids[k]){ids[k]=null;values[k]=0}
  }
 })
+function steeringLabel(percent){
+ return percent===0?'回正':(percent>0?'右转 ':'左转 ')+abs(percent)+'%'
+}
 function display(){
  const c=carState,done=mode==='done'
  render(c)
  $('#hud').innerHTML='<strong>'+Math.round(c.u*3.6)+'</strong> km/h'+(mode==='run'&&c.s>=-9?'<br>'+(abs(c.d)<.15?'居中':(c.d>0?'偏右 ':'偏左 ')+abs(c.d).toFixed(1)+' m'):'')
  const distance=brakeAt-c.s,advice=pilot(c),rec=Math.round(advice[1]*100)
- $('#guide').style.bottom=rec+'%'
+ $('#guide').style.bottom=(50+rec/2)+'%'
  $('#hint').className=mode==='run'&&distance<=0&&c.s< -9?'braking':''
- $('#hint').textContent=mode==='idle'?'距起刹线 42 m':mode==='wait'?('准备 '+Math.ceil(wait)):done?finish:
- distance>0?'距起刹 '+Math.ceil(distance)+' m':c.s< -9?'现在刹车':c.s<6?'松刹 · 右转':c.s<L-9?'保持弧线':'逐步回正'
+ $('#hint').textContent=mode==='idle'?bend()+' · 距起刹 42 m':mode==='wait'?('准备 '+Math.ceil(wait)):done?finish:
+ distance>0?'距起刹 '+Math.ceil(distance)+' m':c.s< -9?'现在刹车':c.s<6?'松刹 · '+bend():c.s<L-9?'保持弧线':'逐步回正'
+ if(mode==='idle')$('#status').textContent='橙线起刹 · 上滑右转，下滑左转'
  if(mode==='wait')$('#status').textContent=auto?'自动示范 · 注意两侧滑轨':'先滑行，车头到橙线再按左侧 80%'
  if(mode==='run'){
   const label=distance>0?'滑行 · 橙线起刹':c.s< -9?'建议刹车 '+Math.min(80,Math.round(advice[0]*100))+'%':c.entry?'入弯 '+c.entry+' km/h':'逐步松刹'
-  $('#status').innerHTML=(auto?'示范　':'')+label+'　<span id="rec">建议右转 '+rec+'%</span>'
+  $('#status').innerHTML=(auto?'示范　':'')+label+'　<span id="rec">建议'+steeringLabel(rec)+'</span>'
  }
- if(done)$('#status').textContent=(c.entry?'入弯 '+c.entry+' km/h　':'')+(finish==='驶出赛道'?(c.d>0?'右侧出界，试着减小转向':'左侧出界，检查速度和转向'):finish==='车速过低'?'下轮试着提前松刹':'最大偏移 '+c.peak.toFixed(1)+' m · '+c.t.toFixed(2)+' 秒')
+ if(done)$('#status').textContent=(c.entry?'入弯 '+c.entry+' km/h　':'')+(finish==='驶出赛道'?((c.d>0?'右侧':'左侧')+'出界，'+(c.d*corner>0?'试着减小转向':'检查速度和转向')):finish==='车速过低'?'下轮试着提前松刹':'最大偏移 '+c.peak.toFixed(1)+' m · '+c.t.toFixed(2)+' 秒')
  controls.forEach((el,k)=>{
-  let pct=Math.round((mode==='wait'?values[k]:k?c.w:c.b)*100)+'%'
-  el.querySelector('output').textContent=pct
-  el.querySelector('i').style.height=pct
+  const value=mode==='wait'?values[k]:k?c.w:c.b
+  const pct=Math.sign(value)*Math.round(abs(value)*100)
+  const bar=el.querySelector('i')
+  el.querySelector('output').textContent=k?steeringLabel(pct):pct+'%'
+  if(k){
+   bar.style.bottom=(50+min(0,pct)/2)+'%'
+   bar.style.height=abs(pct)/2+'%'
+   $('#needle').style.bottom=(50+pct/2)+'%'
+  }else bar.style.height=pct+'%'
  })
 }
 function tick(now){
@@ -293,7 +349,13 @@ function tick(now){
   acc+=delta*rate
   while(acc>=1/120){
    acc-=1/120
-   for(let k=0;k<2;k++)if(ids[k]==null)values[k]=clamp(values[k]+(keys[k]?1:-1)/100)
+   if(ids[0]==null)values[0]=clamp(values[0]+(keys.has('KeyS') ? .01 : -.01))
+   if(ids[1]==null){
+    const right=keys.has('KeyD')||keys.has('ArrowRight')
+    const left=keys.has('KeyA')||keys.has('ArrowLeft')
+    const target=Number(right)-Number(left)
+    values[1]+=clamp(target-values[1],-.01,.01)
+   }
    finish=integrate(carState,1/120,auto?pilot(carState):values)
    if(finish){mode='done';$('#go').textContent='再练一次';clearInputs();break}
   }
@@ -308,12 +370,25 @@ function begin(demo){
 }
 $('#demo').onclick=()=>begin(true);$('#go').onclick=()=>begin(false)
 $('#rate').onclick=()=>{rate=rate===1?.6:1;$('#rate').textContent=rate===1?'原速 ×1':'慢速 ×0.6'}
-window.onkeydown=e=>{
- if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(!e.repeat)begin(false)}
- if(e.code==='KeyS')keys[0]=true
- if(e.code==='KeyD')keys[1]=true
+function selectCorner(next){
+ if(corner===next)return
+ cancelAnimationFrame(frame);clearInputs()
+ corner=next;auto=false;mode='idle';finish='';carState=fresh()
+ $('#left').setAttribute('aria-pressed',String(next===-1))
+ $('#right').setAttribute('aria-pressed',String(next===1))
+ $('#go').textContent='开始驾驶'
+ display()
 }
-window.onkeyup=e=>{if(e.code==='KeyS')keys[0]=false;if(e.code==='KeyD')keys[1]=false}
+$('#left').onclick=()=>selectCorner(-1)
+$('#right').onclick=()=>selectCorner(1)
+window.onkeydown=e=>{
+ if(e.altKey||e.metaKey||e.ctrlKey)return
+ if(e.code==='Space'&&e.target===document.body){e.preventDefault();if(!e.repeat)begin(false)}
+ if(['KeyS','KeyA','KeyD','ArrowLeft','ArrowRight'].includes(e.code)){
+  e.preventDefault();keys.add(e.code)
+ }
+}
+window.onkeyup=e=>keys.delete(e.code)
 window.onblur=clearInputs
 function resize(){
  const scale=min(2,window.devicePixelRatio||1)
